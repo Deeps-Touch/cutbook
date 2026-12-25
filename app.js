@@ -43,7 +43,7 @@ function render(){
  document.querySelector('[data-act=stars]').classList.toggle('active',stars)
  $('chips').innerHTML=['',...stages].map(s=>b('cat:'+s,'',s||'全部',stage===s?'active':'')).join('')
  active=rows.find(x=>x.id===selection)||rows[0];selection=active?.id||'';if(active&&location.hash!=='#'+pane+'/'+active.id)history.replaceState(null,'','#'+pane+'/'+active.id)
- $('list').innerHTML=rows.map(x=>`<div class="entry ${x===active?'selected':''}"><button class="item" data-act="select:${esc(x.id)}">${badge(x)}<span class="info"><strong>${esc(nice(x))}</strong><span>${esc(x.title)}</span><small><em class="s${stages.indexOf(x.stage)}">${x.stage}</em> ${x.date.replaceAll('-','.')} <i>v${x.version}</i>${custom.includes(x)?' 本地':''}${drafts[x.id]?' · 草稿':''}</small></span></button>${b('star:'+x.id,'Star','','icon fav '+(favs.includes(x.id)?'gold':''),'切换收藏')}</div>`).join('')||'<div class="empty">没有匹配的条目'+b('clear','RotateCcw','清除筛选')+'</div>'
+ $('list').innerHTML=rows.map(x=>`<div class="entry ${x===active?'selected':''}"><button class="item" data-act="select:${esc(x.id)}">${badge(x)}<span class="info"><strong>${esc(nice(x))}</strong><span>${esc(x.title)}</span><small><em class="s${stages.indexOf(x.stage)}">${x.stage}</em> ${x.date.replaceAll('-','.')} <i>v${x.version}</i>${custom.includes(x)?' 本地':''}${drafts[x.id]?.body!==undefined&&drafts[x.id].body!==x.body?' · 草稿':''}</small></span></button>${b('star:'+x.id,'Star','','icon fav '+(favs.includes(x.id)?'gold':''),'切换收藏')}</div>`).join('')||'<div class="empty">没有匹配的条目'+b('clear','RotateCcw','清除筛选')+'</div>'
  if(!active){$('editor').innerHTML='<div class="empty">试试其他项目、日期或关键词</div>';return}
  edit()
 }
@@ -53,7 +53,7 @@ function finalText(x){const d=getDraft(x);return d.body.replace(/\{\{([^{}\n]{1,
 function edit(){
  let x=active,d=getDraft(x),keys=fields(d.body),vers=all().filter(y=>y.series===x.series&&y.type===x.type).sort((a,b)=>b.version-a.version)
  $('editor').innerHTML=`<div class="edtop"><div class="row"><div class="tagline"><em class="s${stages.indexOf(x.stage)}">${x.stage}</em><span>${esc(x.origin)}</span><span>·</span><span>${x.date.replaceAll('-','.')}</span></div><div class="tools">${b('download','Download','','icon quick','下载当前内容')}${b('share','Link2','','icon','复制条目链接')}${b('wide','Maximize2','','icon',wide?'退出宽屏':'宽屏编辑')}${b('copy','Copy',pane==='prompt'?'复制提示词':'复制经验','primary quick')}</div></div>
- <h2>${esc(nice(x))}</h2><div class="summary">${esc(x.title)}　${vers.length>1?`<label class="version">${I('History',14)}<select id="version" aria-label="切换版本">${vers.map(y=>'<option value="'+esc(y.id)+'" '+(x===y?'selected':'')+'>v'+y.version+(y===vers[0]?' 最新版':' 历史版')+'</option>').join('')}</select>${I('ChevronDown',13)}</label>`:'v'+x.version}</div></div>
+ <div class="row pubrow"><h2>${esc(nice(x))}</h2>${b('publish','Upload','保存到 GitHub','push')}</div><div class="summary">${esc(x.title)}　${vers.length>1?`<label class="version">${I('History',14)}<select id="version" aria-label="切换版本">${vers.map(y=>'<option value="'+esc(y.id)+'" '+(x===y?'selected':'')+'>v'+y.version+(y===vers[0]?' 最新版':' 历史版')+'</option>').join('')}</select>${I('ChevronDown',13)}</label>`:'v'+x.version}</div>${x.summary?'<small class="changes">'+esc(x.summary)+'</small>':''}</div>
  <div class="edbody">${keys.length?`<details open><summary>${I('SlidersHorizontal')} 快速填参 ${I('ChevronDown',15)}</summary><div class="vars">${keys.map(k=>`<label>${esc(k)}<input class="var" data-field="${esc(k)}" value="${esc(d.vars[k]||'')}" placeholder="${esc('填写'+k+(k.includes('目录')||k==='源文件'?'路径':''))}"></label>`).join('')}</div></details>`:''}
  <div class="row bar"><strong>${I('PencilLine',16)} ${pane==='prompt'?'提示词正文':'经验正文'}</strong><div class="tools"><small id="countText"></small>${b('reset','RotateCcw','还原','plain')}</div></div>
  <textarea id="body" aria-label="正文" spellcheck="false">${esc(d.body)}</textarea>
@@ -88,19 +88,19 @@ function files(){
  $('content').innerHTML='<div class="resources">'+list.map(([ic,t,s,path,f],i)=>`<section class="panel"><span class="stamp s${i%4}">${I(ic,22)}</span><h3>${t}</h3><p>${s}</p>${link(path,'下载 '+f)} ${i===3?b('recap','Copy','复制'):''}</section>`).join('')+'</div>'
 }
 function agent(){
- dialog('Agent 接入',`<p>把网站地址和项目名发给 Agent。公开条目提供完整 JSON，无需运行网页脚本。</p><label>项目或关键词<input id="target" value="${esc(active?.project||'海鸥二代')}"></label><div class="tools">${b('lookup','Copy','复制检索指令','primary')}${b('recap','Copy','复制经验导出提示词')}</div><hr><p>已有新经验？可导入 JSON 在本机使用。要让所有人可见，请按 README 在 GitHub 提交更改，审核合并后发布。</p><div class="tools"><a href="README.md" target="_blank">README ↗</a><a href="data/catalog.json" target="_blank">JSON 索引 ↗</a><a href="https://github.com/Deeps-Touch/cutbook" target="_blank" rel="noopener">GitHub ↗</a></div>`)
+ dialog('Agent 接入',`<p>把网站地址和项目名发给 Agent。公开条目提供完整 JSON，无需运行网页脚本。</p><label>项目或关键词<input id="target" value="${esc(active?.project||'海鸥二代')}"></label><div class="tools">${b('lookup','Copy','复制检索指令','primary')}${b('recap','Copy','复制经验导出提示词')}</div><hr><p>已有新经验？可导入 JSON 在本机使用。编辑者可在条目上选择“保存到 GitHub”直接发布。Agent 自动投稿流程见 README。</p><div class="tools"><a href="README.md" target="_blank">README ↗</a><a href="data/catalog.json" target="_blank">JSON 索引 ↗</a><a href="https://github.com/Deeps-Touch/cutbook" target="_blank" rel="noopener">GitHub ↗</a></div>`)
 }
 function create(x){
  const v=x?Math.max(...all().filter(r=>r.series===x.series).map(r=>r.version))+1:1
- dialog(x?'另存为 v'+v:'新建条目',`<form id="form"><div class="vars"><label>类型<select name="type" ${x?'disabled':''}><option value="prompt">提示词</option><option value="experience" ${(x?.type||pane)==='experience'?'selected':''}>制作经验</option></select></label><label>制作阶段<select name="stage">${opts(stages,x?.stage)}</select></label><label>项目名称<input required maxlength="60" name="project" value="${esc(x?.project)}" placeholder="例如 海鸥二代"></label><label>日期<input required type="date" name="date" value="${date()}"></label><label>标题<input required name="title" value="${esc(x?.title)}" placeholder="如 冬季导购文案切片"></label><label>编号范围（可选）<input name="range" value="${esc(x?.range)}" placeholder="381–480"></label></div><label>正文 · 用 {{脚本目录}} 等标记设置可填参数<textarea required name="body">${esc(x?getDraft(x).body:'')}</textarea></label><label>版本说明<input name="summary" placeholder="本次做了哪些修改"></label><p>仅保存在当前浏览器。另存模板保留参数占位符，不写入临时填参和备注。</p><div class="row">${b('import','Upload','导入文件','plain')}<button type="submit" class="primary">保存到本机</button></div></form>`)
- $('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(x)data.type=x.type;const id='local-'+crypto.randomUUID();insert([{...data,id,version:v,series:x?.series||id,origin:'本地创建'}])}
+ dialog(x?'另存为 v'+v:'新建条目',`<form id="form"><div class="vars"><label>类型<select name="type" ${x?'disabled':''}><option value="prompt">提示词</option><option value="experience" ${(x?.type||pane)==='experience'?'selected':''}>制作经验</option></select></label><label>制作阶段<select name="stage">${opts(stages,x?.stage)}</select></label><label>项目名称<input required maxlength="60" name="project" value="${esc(x?.project)}" placeholder="例如 海鸥二代"></label><label>日期<input required type="date" name="date" value="${date()}"></label><label>标题<input required name="title" value="${esc(x?.title)}" placeholder="如 冬季导购文案切片"></label><label>编号范围（可选）<input name="range" value="${esc(x?.range)}" placeholder="381–480"></label></div><label>正文 · 用 {{脚本目录}} 等标记设置可填参数<textarea required name="body">${esc(x?getDraft(x).body:'')}</textarea></label><label>版本说明<input name="summary" placeholder="本次做了哪些修改"></label><p>可以先保存到本机，也可以预览后直接发布。模板保留参数占位符，不包含临时填参和备注。</p><div class="row createButtons">${b('import','Upload','导入文件','plain')}<button type="submit">保存到本机</button><button type="submit" value="publish" class="primary">保存到 GitHub</button></div></form>`)
+ $('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(x)data.type=x.type;const id='local-'+crypto.randomUUID();const ok=insert([{...data,id,version:v,series:x?.series||id,origin:'本地创建'}]);if(ok&&e.submitter?.value==='publish')github.open(find(id))}
 }
 function insert(rows){
  if(!rows.length||rows.length>1000||rows.some(x=>!x||!['prompt','experience'].includes(x.type)||!stages.includes(x.stage)||!['title','project','body','id','series','date'].every(k=>typeof x[k]==='string'&&x[k].trim())||!['range','summary','origin'].every(k=>typeof x[k]==='string')||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date))||new Date(x.date).toISOString().slice(0,10)!==x.date||!Number.isSafeInteger(x.version)||x.version<1||!(/^[a-z0-9_-]+$/i.test(x.id))||Object.hasOwn(Object.prototype,x.id)))return toast('格式不符，请参照 README 的 JSON 示例')
  const unique=[];for(let x of rows){if(!find(x.id)&&!unique.some(r=>r.id===x.id))unique.push(x)}
  if(!unique.length)return toast('相同 ID 已存在，未覆盖原条目')
  custom.unshift(...unique);if(!persist()){custom.splice(0,unique.length);return}
- $('modal').close();history.replaceState(null,'','#'+unique[0].type+'/'+unique[0].id);route();toast('本地已保存 '+unique.length+' 条，跳过重复 '+(rows.length-unique.length)+' 条')
+ $('modal').close();history.replaceState(null,'','#'+unique[0].type+'/'+unique[0].id);route();toast('本地已保存 '+unique.length+' 条，跳过重复 '+(rows.length-unique.length)+' 条');return true
 }
 function importFile(){let f=document.createElement('input');f.type='file';f.accept='.json,.md,.txt';f.onchange=async()=>{if(!f.files[0])return;try{let file=f.files[0],s=await file.text();if(/\.json$/i.test(file.name)){let data=JSON.parse(s);insert(Array.isArray(data)?data:[data])}else{if(!$('modal').open||!$('form'))create();$('form').elements.body.value=s;$('form').elements.title.value=file.name.replace(/\.[^.]+$/,'')}}catch{toast('无法读取文件，请检查编码和 JSON 格式')}};f.click()}
 function article(x){return '# '+name(x)+'\n\n'+x.date+' · '+x.stage+' · v'+x.version+'\n\n'+finalText(x)}
@@ -109,9 +109,10 @@ document.addEventListener('click',e=>{
  const [a,k]=t.dataset.act.split(':'),x=active
  switch(a){
  case 'new':return create()
+ case 'publish':return github.open(x)
  case 'import':return importFile()
  case 'agent':return agent()
- case 'recap':return copy(find('review').body)
+ case 'recap':return copy(db.filter(y=>y.series==='review').sort((a,b)=>b.version-a.version)[0].body)
  case 'lookup':return copy('请先读 '+baseURL+'README.md 和 '+baseURL+'data/catalog.json，查找项目“'+$('target').value+'”对应的最新提示词及经验。列出日期、适用编号、版本、风险和缺失参数。结合本次要求整理执行指令，未另行授权前只读，不执行上传、付费或导出。')
  case 'close':return $('modal').close()
  case 'step':return $('step'+k).scrollIntoView({behavior:'smooth'})
@@ -125,7 +126,7 @@ document.addEventListener('click',e=>{
  case 'date':month='';return calendar()
  case 'prev':case 'next':{let [y,m]=month.split('-').map(Number);month=new Date(Date.UTC(y,m+(a==='prev'?-2:0),1)).toISOString().slice(0,7);return calendar()}
  case 'day':day=k;$('modal').close();break
- case 'share':if(custom.includes(x))return toast('本地条目请通过投稿 JSON 分享');return copy(baseURL+'#'+pane+'/'+x.id)
+ case 'share':if(custom.includes(x))return toast('本地条目请先保存到 GitHub 或分享 JSON');return copy(baseURL+'#'+pane+'/'+x.id)
  case 'wide':wide=!wide;$('content').classList.toggle('wide',wide);t.title=wide?'退出宽屏':'宽屏编辑';return
  case 'copy':return copy(finalText(x))
  case 'download':return save(name(x)+' v'+x.version+'.md',article(x))
@@ -139,5 +140,5 @@ document.addEventListener('click',e=>{
  render()
 })
 document.addEventListener('keydown',e=>{if($('modal').open)return;if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$('q')){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&wide){wide=false;$('content').classList.remove('wide')}})
-async function start(){try{db=window.offlineData||await fetch('data/catalog.json',{cache:'no-cache'}).then(r=>r.json());window.onhashchange=route;route()}catch(e){console.error(e);$('content').innerHTML='<p>数据未能载入。请通过网站访问，或双击离线版 HTML。</p>'}}
+async function start(){try{db=await github.load();window.onhashchange=route;route()}catch(e){console.error(e);$('content').innerHTML='<p>数据未能载入。请通过网站访问，或双击离线版 HTML。</p>'}}
 start()
