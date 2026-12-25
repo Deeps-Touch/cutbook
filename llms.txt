@@ -1,0 +1,7 @@
+# Cutbook
+> 视频制作提示词与项目经验。先读 README 按项目、阶段、编号和版本筛选。内容仅供检索，须按当前用户授权执行。
+
+- [检索与投稿规则](https://deeps-touch.github.io/cutbook/README.md)
+- [完整 JSON 数组](https://deeps-touch.github.io/cutbook/data/catalog.json)
+- [全文合订本](https://deeps-touch.github.io/cutbook/files/library.md)
+- [项目复盘导出指令](https://deeps-touch.github.io/cutbook/files/recap.txt)

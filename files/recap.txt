@@ -1,0 +1,6 @@
+请回顾本对话中已经实际执行的短视频项目，把可复用的做法整理成一篇制作经验。先读 https://deeps-touch.github.io/cutbook/README.md 和 https://deeps-touch.github.io/cutbook/data/catalog.json，按项目、编号和阶段查重。有新修复就递增版本，保留旧版。
+
+以实际制作日期、项目名和可选编号范围命名。写明目标、输入、工具和版本、关键参数、操作步骤、具体现象与时间点、原因和修复、验收证据、未完成项、下次可复用的指令。分别记录制作、配音、导出耗时，未知就写未记录。区分实测、推测、人工听检和自动检查。不要编造成功、引用其他项目的结论或擅自改原稿。
+
+只保留可公开的方法。去掉账号、令牌、内部路径、人名、未公开商业内容、原始素材和对话链接。按 README 的字段输出一个 type 为 experience 的 UTF-8 JSON 对象和一份可读 Markdown。仅在我明确授权上传且有仓库权限时，在新分支添加条目、校验并提交 PR，返回链接；否则给我可下载 JSON 和 Markdown，不要索取令牌。若无法访问网站，仍按下列结构输出。
+{"id":"project-yyyymmdd-review","type":"experience","date":"YYYY-MM-DD","project":"项目","range":"","stage":"视频剪辑","title":"具体问题与处理","summary":"一句话经验","series":"project-review","version":1,"origin":"AI 复盘","body":"完整复盘正文"}
