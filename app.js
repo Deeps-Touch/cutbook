@@ -13,7 +13,7 @@ let pane,db=[],active,query='',stage='',day='',project='',stars=false,asc=false,
 const tip=$('toast');function toast(t){($('modal').open?$('modal'):document.body).append(tip);tip.textContent=t;$('toast').className='show';clearTimeout(notice);notice=setTimeout(()=>tip.className='',2900)}
 try{({drafts={},custom=[],favs=[],checks=[]}=JSON.parse(localStorage.getItem('cutbook-v1')||'{}'))}catch{}
 function persist(){try{localStorage.setItem('cutbook-v1',JSON.stringify({drafts,custom,favs,checks}));return true}catch{toast('浏览器未能保存，请下载备份');return false}}
-const all=()=>[...custom,...db],find=id=>all().find(x=>x.id===id)
+const all=()=>[...custom.filter(x=>!db.some(y=>y.id===x.id)),...db],find=id=>all().find(x=>x.id===id)
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch{let a=document.createElement('textarea');a.value=t;($('modal').open?$('modal'):document.body).append(a);a.select();if(!document.execCommand('copy')){alert('请手动复制选中的内容');return}a.remove()}toast('已复制到剪贴板')}
 function save(filename,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=filename.replace(/[\\/:*?"<>|]/g,'-');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const opts=(list,v)=>list.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')
@@ -102,7 +102,7 @@ function insert(rows){
  custom.unshift(...unique);if(!persist()){custom.splice(0,unique.length);return}
  $('modal').close();history.replaceState(null,'','#'+unique[0].type+'/'+unique[0].id);route();toast('本地已保存 '+unique.length+' 条，跳过重复 '+(rows.length-unique.length)+' 条')
 }
-function importFile(){let f=document.createElement('input');f.type='file';f.accept='.json,.md,.txt';f.onchange=async()=>{if(!f.files[0])return;try{let file=f.files[0],s=await file.text();if(/\.json$/i.test(file.name)){let data=JSON.parse(s);insert(Array.isArray(data)?data:[data])}else{if(!$('form'))create();$('form').elements.body.value=s;$('form').elements.title.value=file.name.replace(/\.[^.]+$/,'')}}catch{toast('无法读取文件，请检查编码和 JSON 格式')}};f.click()}
+function importFile(){let f=document.createElement('input');f.type='file';f.accept='.json,.md,.txt';f.onchange=async()=>{if(!f.files[0])return;try{let file=f.files[0],s=await file.text();if(/\.json$/i.test(file.name)){let data=JSON.parse(s);insert(Array.isArray(data)?data:[data])}else{if(!$('modal').open||!$('form'))create();$('form').elements.body.value=s;$('form').elements.title.value=file.name.replace(/\.[^.]+$/,'')}}catch{toast('无法读取文件，请检查编码和 JSON 格式')}};f.click()}
 function article(x){return '# '+name(x)+'\n\n'+x.date+' · '+x.stage+' · v'+x.version+'\n\n'+finalText(x)}
 document.addEventListener('click',e=>{
  let t=e.target.closest('[data-act]');if(!t)return;e.preventDefault()
