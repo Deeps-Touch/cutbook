@@ -12,11 +12,12 @@ const github=(()=>{
  const validate=(item,rows)=>{
   if(keys.some(k=>k!=='version'&&(typeof item[k]!=='string'||(!item[k].trim()&&!['range','summary'].includes(k))))||![item.series,item.id].every(k=>/^[a-z0-9_-]+$/i.test(k)&&!Object.hasOwn(Object.prototype,k)))return '请检查标题、项目、正文和系列 ID。'
   if(!['prompt','experience'].includes(item.type)||!stages.includes(item.stage)||!/^\d{4}-\d\d-\d\d$/.test(item.date)||!Number.isFinite(Date.parse(item.date))||new Date(item.date).toISOString().slice(0,10)!==item.date)return '日期、阶段或类型无效。'
+  if(CutTiming.check(item))return CutTiming.check(item)
   if(safety.test(Object.values(item).join('\n')))return '含有疑似本机路径、个人信息或密钥，请删除或换成 {{脚本目录}} 等占位符。'
   if(rows.some(y=>y.id===item.id))return '该 ID 已发布，请刷新后查看公共版本。'
   if(rows.some(y=>y.series===item.series&&y.type!==item.type))return '同一系列不能更改条目类型。'
   if(version(rows,item.series)!==item.version)return '同事已发布新版本。请刷新并核对最新版，再重新发布。你的本机草稿仍然保留。'
-  if(rows.some(y=>y.body.trim()===item.body.trim()))return '公开库已有相同正文。请先修改正文，快速填参和本机备注不会公开。'
+  if(rows.some(y=>CutTiming.strip(y.body).trim()===CutTiming.strip(item.body).trim()))return '公开库已有相同正文。请先修改正文，快速填参和本机备注不会公开。'
   return ''
  }
  function logout(){
@@ -63,7 +64,7 @@ const github=(()=>{
   const local=custom.includes(x),prev=latest(db,x.series),next=version(db,x.series)
   const d=getDraft(x)
   const item=Object.fromEntries(keys.map(k=>[k,x[k]]))
-  Object.assign(item,{id:local?x.id:'entry-'+crypto.randomUUID(),body:d.body,version:next,date:local?x.date:date(),summary:local?x.summary:'',origin:local&&x.origin!=='本地创建'?x.origin:'网页编辑'})
+  Object.assign(item,{id:local?x.id:'entry-'+crypto.randomUUID(),body:CutTiming.stamp(d.body),version:next,date:local?x.date:date(),summary:local?x.summary:'',origin:local&&x.origin!=='本地创建'?x.origin:'网页编辑'})
   const isOld=prev&&(!local?prev.id!==x.id:x.version<=prev.version)
   const caption=prev?'公开 v'+prev.version+' → 新增 v'+next:'新建公开条目 · v1'
   dialog('保存到 GitHub',
