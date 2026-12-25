@@ -19,6 +19,15 @@
 
 以上直接发布仅供人工确认。自动化 Agent 请继续按下方规则创建 PR。
 
+## 历史项目资料
+
+2026-12-25 整理了 18 个去重后的制作对话，新增 25 条提示词和 16 条经验。标注“对话提示词整理”的条目由历史要求、后续修订和通用检查项整理而成，可先改参数再使用。“AI 复盘”反映当时对话中的交付记录和未完成项。旧项目的车型配置、价格和权益有效期需重新核实。历史条目的日期按相应制作或修订记录归档，同日同一系列优先显示较高版本。
+
+- [海鸥二代 478 样稿与价格图](https://deeps-touch.github.io/cutbook/#experience/log-gull478)
+- [猛士多车型配置实拍](https://deeps-touch.github.io/cutbook/#experience/log-warrior-film)
+- [岚图梦想家9 补录时间码](https://deeps-touch.github.io/cutbook/#experience/log-dream60-audio)
+- [海豹06 拆稿缺号](https://deeps-touch.github.io/cutbook/#experience/log-seal-cut116)
+
 ## 从脚本到验收
 
 - 文案切片。核对源表的序号、标题和正文，按句切段，拼回原文比对。每篇独立文件，列出漏号、重复及排除项。

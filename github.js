@@ -108,7 +108,7 @@ const github=(()=>{
     const problem=validate(item,remote)
     if(problem){status.textContent=problem;return}
     if(prev&&latest(remote,x.series)?.id!==prev.id){status.textContent='公共版本有变动，请刷新后核对。';return}
-    const rows=[item,...remote]
+    const rows=[item,...remote].sort((a,b)=>b.date.localeCompare(a.date)||b.version-a.version)
     status.textContent='正在保存新版和合订本…'
     const tree=await request('/git/trees',key,{base_tree:commit.tree.sha,tree:[{path:'data/catalog.json',content:JSON.stringify(rows,null,2)},{path:'files/library.md',content:book(rows)}].map(file=>({...file,mode:'100644',type:'blob'}))})
     const update=await request('/git/commits',key,{parents:[head],tree:tree.sha,message:'新增 '+item.project+' · '+item.title+' v'+next})

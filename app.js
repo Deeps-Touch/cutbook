@@ -35,7 +35,7 @@ function library(){
  $('q').oninput=e=>{query=e.target.value;render()};$('project').onchange=e=>{project=e.target.value;render()};render()
 }
 const norm=s=>s.toLowerCase().replace(/[\s【】\[\]—–-]/g,'').replaceAll('第二代海鸥','海鸥二代')
-function filtered(ignoreDay=false){return all().filter(x=>x.type===pane&&(!project||x.project===project)&&(!stars||favs.includes(x.id))&&(!stage||stage===x.stage)&&(ignoreDay||!day||x.date===day)&&query.trim().split(/\s+/).every(w=>norm([name(x),x.date,x.stage,x.summary,x.body,x.origin,'v'+x.version].join(' ')).includes(norm(w)))).sort((a,b)=>(asc?1:-1)*a.date.localeCompare(b.date))}
+function filtered(ignoreDay=false){return all().filter(x=>x.type===pane&&(!project||x.project===project)&&(!stars||favs.includes(x.id))&&(!stage||stage===x.stage)&&(ignoreDay||!day||x.date===day)&&query.trim().split(/\s+/).every(w=>norm([name(x),x.date,x.stage,x.summary,x.body,x.origin,'v'+x.version].join(' ')).includes(norm(w)))).sort((a,b)=>(asc?1:-1)*a.date.localeCompare(b.date)||b.version-a.version)}
 function render(){
  const rows=filtered();$('count').textContent=rows.length
  $('date').innerHTML=I('CalendarDays')+(day||'按日期')+I('ChevronDown',14);$('date').classList.toggle('active',!!day)
@@ -79,8 +79,9 @@ const steps=[
 ['FolderOpen','建立三个文件夹','在桌面项目目录建立“视频脚本”“视频配音”“视频成片”。将前两步结果按编号归入前两个文件夹，核实 381.docx 和 381.mp3 成对。素材入库后保留原文件位置。'],
 ['Clapperboard','将提示词交给 Agent','选择同项目最新版本，填写路径、编号、排除项和备注。复制给有权限的 Agent，先做一条样稿。检查语义匹配、正片居中、上下虚化和全程标题后，再执行整批。','gull-film','查看剪辑模板'],
 ['Headphones','审核配音与成片','戴耳机核对价格、小数点、专名、句尾、背景音乐与字幕时点。检查各轨空档、黑帧及接点。允许后逐条导出一次，回看实际文件，保留工程，再让 Agent 导出经验。','review','导出经验提示词']]
+function newest(id){const original=db.find(x=>x.id===id);return original?(db.filter(x=>x.series===original.series&&x.type===original.type).sort((a,b)=>b.version-a.version)[0]?.id||id):id}
 function guide(){
- $('content').innerHTML='<section class="panel"><div class="row"><h2>制作流程</h2>'+b('resetGuide','RotateCcw','重置进度','plain')+'</div><div class="flow">'+steps.map(([ic,t],i)=>`<a href="#step${i}" data-act="step:${i}" class="${checks.includes(i)?'done':''}">${I(checks.includes(i)?'CircleCheck':ic,24)}<span>0${i+1}</span>${t}</a>`).join('')+'</div><progress max="6" value="'+checks.length+'"></progress><small>已完成 '+checks.length+' / 6 · 进度保存在本机</small></section><section class="panel">'+steps.map(([ic,t,s,id,l],i)=>`<div class="step" id="step${i}"><input type="checkbox" aria-label="${t}" data-check="${i}" ${checks.includes(i)?'checked':''}><div><h3>0${i+1}　${t}</h3><p>${s}</p>${id?'<a href="#prompt/'+id+'">'+l+' ↗</a>':''}</div></div>`).join('')+'</section>'
+ $('content').innerHTML='<section class="panel"><div class="row"><h2>制作流程</h2>'+b('resetGuide','RotateCcw','重置进度','plain')+'</div><div class="flow">'+steps.map(([ic,t],i)=>`<a href="#step${i}" data-act="step:${i}" class="${checks.includes(i)?'done':''}">${I(checks.includes(i)?'CircleCheck':ic,24)}<span>0${i+1}</span>${t}</a>`).join('')+'</div><progress max="6" value="'+checks.length+'"></progress><small>已完成 '+checks.length+' / 6 · 进度保存在本机</small></section><section class="panel">'+steps.map(([ic,t,s,id,l],i)=>`<div class="step" id="step${i}"><input type="checkbox" aria-label="${t}" data-check="${i}" ${checks.includes(i)?'checked':''}><div><h3>0${i+1}　${t}</h3><p>${s}</p>${id?'<a href="#prompt/'+newest(id)+'">'+l+' ↗</a>':''}</div></div>`).join('')+'</section>'
  document.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{let i=+el.dataset.check;checks=checks.includes(i)?checks.filter(n=>n!==i):[...checks,i];persist();guide()})
 }
 function files(){

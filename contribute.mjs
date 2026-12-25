@@ -27,6 +27,7 @@ for(const x of [...catalog,...additions]){
  assert(!/(?:[a-z]:[\\/](?!\/)|\\\\[^\\\s]+\\|\/(?:Users|home)\/|github[_]pat_|gh[pousr]_[\w-]{15,}|sk-[\w-]{20,}|(?:token|password|api[_-]?key)\s*[:=]\s*\S{6,}|-----BEGIN .*PRIVATE KEY-----|\b1[3-9]\d{9}\b)/i.test(text),'疑似本机路径或隐私信息 '+x.id)
 }
 catalog.unshift(...additions.reverse())
+if(arg!=='--check')catalog.sort((a,b)=>b.date.localeCompare(a.date)||b.version-a.version)
 const md=catalog.map(x=>'# '+x.date+' '+x.project+' '+x.range+' · '+x.title+' v'+x.version+'\n\n'+x.body).join('\n\n---\n\n')
 if(arg==='--check')assert(read(book).replaceAll('\r\n','\n')===md,'请同步合订本')
 else{writeFileSync(book,md);writeFileSync(data,JSON.stringify(catalog,null,2))}
