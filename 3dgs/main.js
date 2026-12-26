@@ -118,3 +118,15 @@ $('stations').onclick=e=>{
  const [file,desc]=[['station-a.webp','高站位　·　35 张分片拼接。观察建筑顶部和灯带附近，亮部已有溢出。'],['station-b.webp','低站位　·　35 张分片拼接。与上一个站位比较琴头相对屋顶的位置，留意车辆和地面接缝。'],['trajectory.webp','左侧俯视，右侧立视　·　绿色编号为 37 张主图拍摄位置。正面有四个高度，主体背后仍缺机位。']][+i];
  for(const b of $('stations').children)b.classList.toggle('active',b===e.target);$('pan').src=file;$('large').href=file;$('pan').alt=desc;$('pantext').textContent=desc+'点击图片查看大图。'
 };
+
+const holdoutImage=new Image();
+function showComparison(){
+ if(!holdoutImage.naturalWidth)return;
+ for(const [id,idx] of [['reference',0],['output',Number($('round').value)]]){
+  const ctx=$(id).getContext('2d');ctx.drawImage(holdoutImage,idx*270,Number($('angle').value)*360,270,360,0,0,270,360)
+ }
+ $('selected').textContent=$('round').selectedOptions[0].textContent;
+}
+$('angle').onchange=$('round').onchange=showComparison;
+holdoutImage.onload=showComparison;
+holdoutImage.src='holdout.webp';
