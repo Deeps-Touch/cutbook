@@ -1,5 +1,7 @@
 # Cutbook · AI 视频制作手册
 
+[3DGS 现场手册](https://deeps-touch.github.io/cutbook/3dgs/) · [拍摄和后期教程](3dgs/guide.md) · [独立 AI 入口](3dgs/llms.txt)
+
 [打开网站](https://deeps-touch.github.io/cutbook/) · [新人指南](https://deeps-touch.github.io/cutbook/#guide) · [提示词与经验合订本](https://deeps-touch.github.io/cutbook/files/library.md) · [经验导出指令](https://deeps-touch.github.io/cutbook/files/recap.txt) · [完整数据](https://deeps-touch.github.io/cutbook/data/catalog.json)
 
 ## 现行配音与字幕规则
